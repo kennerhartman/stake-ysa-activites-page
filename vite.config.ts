@@ -1,8 +1,8 @@
-/* 
+/*
  *   vite.config.ts
  *   YSA Activities App
- *  
- *   Created by Kenner Hartman on 2/6/2026. 
+ *
+ *   Created by Kenner Hartman on 2/6/2026.
  *   Copyright (c) 2026 by Kenner Hartman. All rights reserved.
  */
 
@@ -22,5 +22,8 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
+  },
+  server: {
+    host: "0.0.0.0"
   },
 })

@@ -8,7 +8,7 @@ export const authService = {
       email,
       password,
       options: {
-        emailRedirectTo: "http://localhost:5173/dashboard",
+        emailRedirectTo: "http://localhost:5173/dashboard", // TODO: change this to the prod URL when deploying
         data: { first_name: firstName, last_name: lastName }
       }
     });

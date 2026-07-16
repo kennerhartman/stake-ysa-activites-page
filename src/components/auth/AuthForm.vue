@@ -1,11 +1,11 @@
 <template>
-  <div class="form-container">
+  <div class="container">
     <form class="auth-form">
       <h2 class="form-title">
         {{ props.isSignupForm ? 'Sign Up' : 'Login' }}
       </h2>
 
-      <div v-if="props.isSignupForm" class="form-row">
+      <div v-if="props.isSignupForm" class="auth-form-row">
         <div class="form-group">
           <label for="firstName">First Name</label>
           <input
@@ -51,7 +51,7 @@
             class="form-input"
           />
 
-          <button @click="isPasswordVisible = !isPasswordVisible" type="button" class="btn btn-secondary">
+          <button @click="isPasswordVisible = !isPasswordVisible" type="button" class="link-btn">
             {{ isPasswordVisible ? 'Hide' : 'Show' }}
 
           </button>
@@ -60,14 +60,13 @@
 
       <div class="form-actions form-group">
         <button v-if="props.isSignupForm" @click.prevent="handleSignUp" class="btn btn-primary">Sign Up</button>
-        <button v-else @click.prevent="handleSignIn" class="btn btn-secondary">Sign In</button>
+        <button v-else @click.prevent="handleSignIn" class="btn btn-primary">Sign In</button>
       </div>
 
       <div v-if="!props.isSignupForm" class="form-footer">
         <p>
           Don't have an account?
-          <router-link v-if="!props.isSignupForm" to="/signup">Create one</router-link>
-          <router-link v-else to="/login">Login</router-link>
+          <router-link v-if="!props.isSignupForm" to="/signup" class="link-btn">Create one</router-link>
         </p>
       </div>
     </form>
@@ -79,7 +78,7 @@
   import { ref } from "vue";
   import { useRouter } from "vue-router";
 
-  import { authService } from "../services/auth";
+  import { authService } from "@/services/auth";
 
   const props = defineProps<{
     isSignupForm: boolean;
@@ -95,7 +94,7 @@
 
   async function handleSignUp() {
     if (!email.value || !password.value || !firstName.value || !lastName.value) {
-      alert("Please fill in all fields");
+      alert("Please fill in all fields"); // TODO: REMOVE AND USE AN INLINE INDICATOR
       return;
     }
 
@@ -110,7 +109,7 @@
 
   async function handleSignIn() {
     if (!email.value || !password.value) {
-      alert("Please fill in all fields");
+      alert("Please fill in all fields"); // TODO: REMOVE AND USE AN INLINE INDICATOR
       return;
     }
 
@@ -126,12 +125,10 @@
 </script>
 
 <style scoped>
-.form-container {
+.container {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   padding: 0;
   width: 100%;
 }
@@ -146,136 +143,49 @@
   margin: 0 24px;
 }
 
-.form-title {
-  text-align: center;
-  margin-bottom: 30px;
-  color: #333;
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.form-footer {
-    text-align: center;
-    font-size: 14px;
-}
-
-.form-group {
-  margin-bottom: 20px;
-  min-width: 0;
-}
-
-.form-row {
+.auth-form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 15px;
-}
-
-label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: #333;
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.form-input {
-  width: 100%;
-  display: block;
-  box-sizing: border-box;
-  padding: 12px 16px;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: all 0.3s ease;
-  font-family: inherit;
-  background: #f9f9f9;
-}
-
-.form-input:focus {
-  outline: none;
-  border-color: #667eea;
-  background: white;
-  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-}
-
-.form-input::placeholder {
-  color: #999;
-}
-
-.form-actions {
-  display: grid;
-  gap: 12px;
-  margin-top: 30px;
+  gap: 16px;
 }
 
 .password-container {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
-.btn {
-  padding: 12px 24px;
-  border: none;
-  border-radius: 8px;
-  font-size: 16px;
+.link-btn {
+  background: transparent;
+  color: #667eea;
   font-weight: 600;
+  border: none;
+  font-size: 14px;
   cursor: pointer;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-family: inherit;
-}
-
-.btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
-}
-
-.btn-primary:active {
-  transform: translateY(0);
-}
-
-.btn-secondary {
-  background: #f0f0f0;
-  color: #333;
-  border: 2px solid #e0e0e0;
-}
-
-.btn-secondary:hover {
-  background: #e8e8e8;
-  border-color: #d0d0d0;
-}
-
-.btn-secondary:active {
-  background: #ddd;
+  padding: 0 8px;
+  white-space: nowrap;
+  text-decoration: none;
 }
 
 @media (max-width: 600px) {
-  .form-container {
-    min-height: 100svh;
-    padding: 0;
-  }
-
   .auth-form {
-    padding: 30px 20px;
-    margin: 16px;
+    margin: 0px;
+    padding: 24px 20px;
   }
 
-  .form-row {
-    grid-template-columns: 1fr;
+  .auth-form-row {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 450px) {
+  .password-container {
+    flex-direction: column;
+    align-items: flex-end;
   }
 
-  .form-actions {
-    grid-template-columns: 1fr;
+  .link-btn {
+    padding-top: 8px;
   }
 }
 </style>

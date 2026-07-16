@@ -1,3 +1,24 @@
+<template>
+  <header class="app-header">
+    <div class="header-content">
+      <h1>
+        <router-link to="/" class="nav-link">YSA Activities</router-link>
+      </h1>
+
+      <nav class="nav-links">
+        <RouterLink v-if="!user" to="/login" class="nav-link">Login</RouterLink>
+        <span v-if="user" class="user-welcome">Welcome, {{ user.user_metadata?.first_name }}</span>
+
+        <button v-if="user" @click="logout" class="logout-button">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <RouterView />
+  </div>
+</template>
+
 <script setup lang="ts">
   import { ref, onMounted } from "vue";
   import { useRouter, RouterLink, RouterView } from "vue-router";
@@ -18,7 +39,7 @@
 
   onMounted(async () => {
     const { data: { session } } = await supabase.auth.getSession();
-    user.value = session?.user ?? null
+    user.value = session?.user ?? null;
 
     supabase.auth.onAuthStateChange((_event, session) => {
       user.value = session?.user ?? null;
@@ -26,34 +47,20 @@
   });
 </script>
 
-<template>
-  <header class="app-header">
-    <div class="header-content">
-      <h1>
-        <router-link to="/" class="nav-link">YSA Activities</router-link>
-      </h1>
-
-      <nav class="nav-links">
-        <RouterLink v-if="!user" to="/login" class="nav-link">Login</RouterLink>
-        <span v-if="user" class="user-welcome">Welcome, {{ user.user_metadata?.first_name }}</span>
-
-        <button v-if="user" @click="logout" class="logout-button">Logout</button>
-      </nav>
-    </div>
-  </header>
-
-  <RouterView />
-</template>
-
 <style>
 html,
-body,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+}
+
 #app {
   font-family: 'Nunito', sans-serif;
-
-  margin: 0;
-  width: 100%;
-  min-height: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 body {
@@ -112,6 +119,10 @@ body {
 
 .nav-link:hover {
   opacity: 0.8;
+}
+
+.page-wrapper {
+  padding: 32px;
 }
 
 .user-welcome {
