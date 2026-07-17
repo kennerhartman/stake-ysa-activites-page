@@ -5,6 +5,7 @@
 <script setup lang="ts">
   import { onMounted } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
+
   import { groupService } from '@/services/group';
 
   const route = useRoute();

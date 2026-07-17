@@ -149,8 +149,9 @@
       }
 
       const allGroups = await groupService.getGroups();
-      ownedGroups.value = allGroups.filter((group) => group.owner_id === session.user.id);
-      memberGroups.value = allGroups.filter((group) => group.owner_id !== session.user.id);
+
+      ownedGroups.value = allGroups.filter((group: Group) => group.owner_id === session.user.id);
+      memberGroups.value = allGroups.filter((group: Group) => group.owner_id !== session.user.id);
     } catch (error) {
       console.error(error);
     } finally {

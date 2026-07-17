@@ -46,9 +46,7 @@ const router = createRouter({
 router.beforeEach(async (to, from, next) => {
   const pageRequiresAuth = to.matched.some((record) => record.meta.requiresAuth)
 
-  const {
-    data: { session },
-  } = await supabase.auth.getSession()
+  const { data: { session } } = await supabase.auth.getSession()
 
   if (session && (to.path === '/login' || to.path === '/signup')) {
     return next('/dashboard')

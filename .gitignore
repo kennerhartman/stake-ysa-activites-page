@@ -37,3 +37,6 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Temporarily ignore supabase directory until this app is ready for production
+supabase/

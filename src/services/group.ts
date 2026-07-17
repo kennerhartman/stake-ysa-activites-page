@@ -1,5 +1,7 @@
 import { supabase } from './supabase'
 
+import { authService } from '@/services/auth';
+
 export interface Group {
   id: string;
   name: string;
@@ -11,99 +13,54 @@ export interface Group {
 
 export const groupService = {
   async createGroup(groupName: string) {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession()
+    const user = await authService.getUser();
 
-    const user = session?.user ?? null
-
-    if (!user) {
-      throw new Error('User is not authenticated.')
-    }
-
-    const { data, error } = await supabase.from('groups').insert([
-      {
-        name: groupName,
-        owner_id: user.id,
-        invite_code: generateInviteCode(),
-      },
-    ])
+    const { data, error } = await supabase
+      .from('groups')
+      .insert([
+        {
+          name: groupName,
+          owner_id: user.id,
+          invite_code: generateInviteCode(),
+        },
+      ])
+      .select()
+      .single();
 
     if (error) {
       throw error;
     }
 
-    return data
+    return data;
   },
 
   async getGroups() {
-    const { data: { session } } = await supabase.auth.getSession();
+    const { data, error } = await supabase
+      .rpc('get_user_groups');
 
-    if (!session?.user) return [];
+    if (error) {
+      throw error;
+    }
 
-    const userId = session.user.id;
-
-    const [ownedData, joinedData] = await Promise.all([
-      supabase
-        .from('groups')
-        .select(`
-          *,
-          group_members_count:group_members(count)
-        `)
-        .eq('owner_id', userId),
-
-      supabase
-        .from('groups')
-        .select(`
-          *,
-          group_members!inner(user_id),
-          group_members_count:group_members(count)
-        `)
-        .eq('group_members.user_id', userId)
-    ]);
-
-    if (ownedData.error) throw ownedData.error;
-    if (joinedData.error) throw joinedData.error;
-
-    const groupsMap = new Map<string, Group>();
-
-    const formatGroup = (group: Group) => {
-      const dbMemberCount = Number(group.group_members_count?.[0]?.count) || 0;
-
-      return {
-        id: group.id,
-        name: group.name,
-        invite_code: group.invite_code,
-        owner_id: group.owner_id,
-        memberCount: dbMemberCount + 1,
-      };
-    };
-
-    ownedData.data?.forEach(group => {
-      groupsMap.set(group.id, formatGroup(group));
-    });
-
-    joinedData.data?.forEach(group => {
-      groupsMap.set(group.id, formatGroup(group));
-    });
-
-    return Array.from(groupsMap.values());
+    return data.map((group: Group) => extractGroup(group));
   },
 
   async deleteGroup(id: string) {
-    await supabase
+    const { error } = await supabase
       .from('groups')
       .delete()
       .eq('id', id);
+
+    if (error) {
+      throw error;
+    }
   },
 
   async joinGroup(inviteCode: string) {
-    const { data: { session }, } = await supabase.auth.getSession()
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
 
-    const user = session?.user ?? null
-
-    if (!user) {
-      throw new Error('User is not authenticated.')
+    if (authError || !user) {
+      throw new Error("You must be logged in to join a group.");
     }
 
     const { data: group, error: groupError } = await supabase
@@ -139,20 +96,39 @@ export const groupService = {
   },
 
   async leaveGroup(groupId: string) {
-    const { data: { session } } = await supabase.auth.getSession();
+    const user = await authService.getUser();
 
-    if (!session?.user) {
-      throw Error("User is not authenticated.")
+    const { data: group, error: groupError } = await supabase
+      .from('groups')
+      .select('owner_id')
+      .eq('id', groupId)
+      .maybeSingle();
+
+    if (groupError) {
+      throw groupError;
     }
 
-    const { error } = await supabase
+    if (!group) {
+      throw new Error('Group not found.');
+    }
+
+    if (group.owner_id === user.id) {
+      throw new Error('Group owner cannot leave their own group. Delete the group instead.');
+    }
+
+    const { data, error } = await supabase
       .from("group_members")
       .delete()
       .eq("group_id", groupId)
-      .eq("user_id", session.user.id)
+      .eq("user_id", user.id)
+      .select('id');
 
     if (error) {
       throw error;
+    }
+
+    if (!data || data.length === 0) {
+      throw new Error('User is not a member of this group.');
     }
   }
 }
@@ -172,4 +148,16 @@ const generateInviteCode = () => {
   }
 
   return inviteCode
+}
+
+const extractGroup = (group: Group): Group => {
+  const dbMemberCount = Number(group.group_members_count) || 0;
+
+  return {
+    id: group.id,
+    name: group.name,
+    invite_code: group.invite_code,
+    owner_id: group.owner_id,
+    memberCount: dbMemberCount,
+  };
 }

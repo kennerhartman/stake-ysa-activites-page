@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { supabase } from '@/services/supabase'
 
 import type { User } from "@supabase/supabase-js";
 
@@ -21,7 +21,7 @@ export const authService = {
       await storeUserInfo(data.user);
     }
 
-    return { data, error };
+    return data;
   },
 
   async signIn(email: string, password: string) {
@@ -34,7 +34,7 @@ export const authService = {
       throw error;
     }
 
-    return { data, error };
+    return data;
   },
 
   async signOut() {
@@ -43,7 +43,24 @@ export const authService = {
 
   async getSession() {
     const { data: { session } } = await supabase.auth.getSession();
+
+    if (!session) {
+      throw new Error('Invalid session: User is not authenticated.');
+    }
+
     return session;
+  },
+
+  async getUser() {
+    // TODO: Cache the user object to avoid multiple calls to getSession()
+
+    const { data: { session } } = await supabase.auth.getSession();
+
+    if (!session?.user) {
+      throw new Error('Invalid session: User is not authenticated.');
+    }
+
+    return session?.user;
   }
 }
 
